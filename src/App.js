@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useUser } from "./UserProvider";
 import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { Container, Button, Navbar, Nav } from "react-bootstrap";
+import { setupAxiosInterceptors } from "./axiosSetup";
 import Account from "./Account";
 import Login from "./Login";
 import Register from "./Register";
@@ -30,6 +31,11 @@ function App() {
   const [expanded, setExpanded] = useState(false);
   const token = getToken();
   const location = useLocation();
+
+  // Setup axios interceptors once on app load
+  useEffect(() => {
+    setupAxiosInterceptors();
+  }, []);
 
   // logout
   const logout = () => {
