@@ -194,7 +194,12 @@ const CompetitionResults = () => {
   const token = useMemo(() => getToken(), []);
   const { id } = useParams();
   const { user } = useUser();
-  const [competitionData, setCompetitionData] = useState(null);
+  const [competitionData, setCompetitionData] = useState({
+    name: "",
+    compUsers: [],
+    compResults: [],
+    disciplines: [],
+  });
   const [users, setUsers] = useState([]);
   const [userData, setUserData] = useState({});
   const [selectedDiscipline, setSelectedDiscipline] = useState("");
