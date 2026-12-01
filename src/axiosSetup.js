@@ -3,17 +3,26 @@ import { getToken } from "./utils";
 
 let isRedirecting = false; // Flag to prevent multiple redirects
 
-// Pages that don't require auth
-const publicPages = ["/login", "/register", "/competitions", "/", "/email-verification", "/password-reset"];
+// Pages that don't require auth ("/" must match exactly, not as a substring)
+const publicPages = ["/login", "/register", "/competitions", "/competition_results", "/email-verification", "/password-reset"];
+const isPublicPath = () => {
+  const path = window.location.pathname;
+  return path === "/" || publicPages.some((page) => path.startsWith(page));
+};
 
 // Setup axios to always use fresh token and handle auth errors globally
 export const setupAxiosInterceptors = () => {
-  // Request interceptor: attach fresh token to every request
+  // Request interceptor: attach fresh token to every request (except for public endpoints)
   axios.interceptors.request.use(
     (config) => {
-      const token = getToken();
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+      // Skip auth for public pages
+      const isPublicPage = isPublicPath();
+      
+      if (!isPublicPage) {
+        const token = getToken();
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
       }
       return config;
     },
@@ -28,7 +37,7 @@ export const setupAxiosInterceptors = () => {
       return response;
     },
     (error) => {
-      const isPublicPage = publicPages.some(page => window.location.pathname.includes(page));
+      const isPublicPage = isPublicPath();
       if (error.response?.status === 401 && !isRedirecting && !isPublicPage) {
         // Only redirect once and only on protected pages
         isRedirecting = true;

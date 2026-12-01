@@ -706,15 +706,16 @@ const CompetitionResults = () => {
   const isDisciplineComplete = (d) => {
     if (d.includes("W")) {
       return (
-        competitionData?.compUsers.length > 0 &&
+        competitionData?.compUsers?.length > 0 &&
         getNumberOfResultsForDiscipline(d) ===
-          competitionData?.compUsers.length &&
+          competitionData?.compUsers?.length &&
         areAllResultsComplete(d)
       );
     } else
       return (
-        competitionData?.compUsers.length > 0 &&
-        getNumberOfResultsForDiscipline(d) === competitionData?.compUsers.length
+        competitionData?.compUsers?.length > 0 &&
+        getNumberOfResultsForDiscipline(d) ===
+          competitionData?.compUsers?.length
       );
   };
 
@@ -1176,10 +1177,6 @@ const CompetitionResults = () => {
             .sort((a, b) => b.pts - a.pts)
             .map((d) => `${d.label} ${d.pts.toFixed(2)}`);
 
-          console.log(
-            `[Totals Debug] ${competitorName}: ${parts.join(", ")} ... TOTAL ${totalPoints.toFixed(2)}`,
-          );
-
           return {
             userId: competitor,
             total: Math.round(totalPoints),
@@ -1200,17 +1197,29 @@ const CompetitionResults = () => {
         setError(null);
 
         // Fetch user data if user is logged in (optional)
-        if (user) {
-          const fetchedData = await fetchCurrentUserData(user.userId);
-          if (fetchedData) {
-            setUserData(fetchedData);
+        if (user && token) {
+          try {
+            const fetchedData = await fetchCurrentUserData(user.userId);
+            if (fetchedData) {
+              setUserData(fetchedData);
+            }
+          } catch (userError) {
+            console.warn(
+              "Could not fetch user data, continuing without it:",
+              userError,
+            );
+            // Don't fail the whole page if user data fetch fails
           }
         }
 
         // Always fetch competition data (public access)
+        // Use /public endpoint if not authenticated, authenticated endpoint if logged in
+        const endpoint = token
+          ? `/competition/${id}`
+          : `/competition/${id}/public`;
         const configuration = {
           method: "get",
-          url: `${backendUrl}/competition/${id}`,
+          url: `${backendUrl}${endpoint}`,
           headers: token
             ? {
                 Authorization: `Bearer ${token}`,
@@ -1219,9 +1228,32 @@ const CompetitionResults = () => {
         };
 
         // Make the API call
-        const result = await axios(configuration);
-        setCompetitionData(result.data);
-        console.log(result.data);
+        let result;
+        let isPublicView = !token;
+        try {
+          result = await axios(configuration);
+        } catch (authError) {
+          // Expired/invalid token: fall back to the public view
+          if (token && authError.response?.status === 401) {
+            isPublicView = true;
+            result = await axios.get(`${backendUrl}/competition/${id}/public`);
+          } else {
+            throw authError;
+          }
+        }
+        let data = result.data;
+        if (isPublicView) {
+          // The public endpoint omits participants/admins, so rebuild them
+          const usersResult = await axios.get(
+            `${backendUrl}/users/public/${id}`,
+          );
+          data = {
+            compAdmins: [],
+            ...data,
+            compUsers: (usersResult.data.users || []).map((u) => u._id),
+          };
+        }
+        setCompetitionData(data);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching competition data:", error);
