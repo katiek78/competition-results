@@ -1076,7 +1076,6 @@ const CompetitionResults = () => {
         (competitor) => {
           // Calculate the total points for this competitor
           let totalPoints = 0;
-          const debugPoints = [];
 
           // Track the highest score for disciplines "5N", "SC", or "K"
           const highestScores = {};
@@ -1145,12 +1144,6 @@ const CompetitionResults = () => {
               // Add points for other disciplines directly
               const pts = getUnroundedChampPoints(discipline, rawScore, time);
               totalPoints += pts;
-              debugPoints.push({
-                label: discipline,
-                pts,
-                rawScore,
-                time,
-              });
             }
           });
 
@@ -1159,23 +1152,8 @@ const CompetitionResults = () => {
             ({ rawScore, time, discipline }) => {
               const pts = getUnroundedChampPoints(discipline, rawScore, time);
               totalPoints += pts;
-              debugPoints.push({
-                label: discipline,
-                pts,
-                rawScore,
-                time,
-              });
             },
           );
-
-          const competitorUser = users.find((u) => u._id === competitor);
-          const competitorName = competitorUser
-            ? `${competitorUser.firstName || ""} ${competitorUser.lastName || ""}`.trim()
-            : competitor;
-
-          const parts = debugPoints
-            .sort((a, b) => b.pts - a.pts)
-            .map((d) => `${d.label} ${d.pts.toFixed(2)}`);
 
           return {
             userId: competitor,
