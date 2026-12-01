@@ -18,10 +18,6 @@ const Competitions = () => {
   const [userData, setUserData] = useState({});
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    console.log("User in Account:", user);
-  }, [user]);
-
   const handleDeleteComp = async (compId) => {
     if (!window.confirm("Are you sure you want to delete this competition?"))
       return;
@@ -126,7 +122,7 @@ const Competitions = () => {
         } else if (error.response.status === 503) {
           // Example: 503 Service Unavailable
           setError(
-            "The server is currently unavailable. Please try refreshing the page."
+            "The server is currently unavailable. Please try refreshing the page.",
           );
         } else {
           // Other errors
@@ -182,7 +178,7 @@ const Competitions = () => {
                   </Link>
                 </td>
                 <td>{`${formatDate(
-                  new Date(competition.dateStart)
+                  new Date(competition.dateStart),
                 )} - ${formatDate(new Date(competition.dateEnd))}`}</td>
                 {userData &&
                   (userData.role === "superAdmin" ||
