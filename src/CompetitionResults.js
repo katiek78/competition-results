@@ -1582,7 +1582,7 @@ const CompetitionResults = () => {
           ageGroupKey = getUserAgeGroup(user);
         }
         let category = "adult";
-        if (ageGroupKey === "kids") category = "kid";
+        if (ageGroupKey === "kids") category = "kids";
         else if (ageGroupKey === "juniors") category = "junior";
         else if (ageGroupKey === "seniors") category = "senior";
 

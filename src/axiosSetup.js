@@ -24,8 +24,7 @@ export const setupAxiosInterceptors = () => {
     },
     (error) => {
       if (error.response?.status === 401) {
-        // Session expired - redirect to login
-        alert("Your session has expired. Please log in again.");
+        // Session expired - redirect to login (silent redirect)
         window.location.href = "/login";
       }
       return Promise.reject(error);
