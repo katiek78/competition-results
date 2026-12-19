@@ -1324,8 +1324,8 @@ const CompetitionResults = () => {
       .filter(Boolean);
   };
 
-  function formatCorrections(corrections, status) {
-    if (status === "submitted" || !corrections) return "";
+  function formatCorrections(corrections) {
+    if (!corrections) return "";
 
     // Split corrections and note if present
     let [correctionsPart, notePart] = corrections.split("<br />Note:");
@@ -2193,7 +2193,6 @@ const CompetitionResults = () => {
                                       dangerouslySetInnerHTML={{
                                         __html: formatCorrections(
                                           result.additionalInfo,
-                                          result.status,
                                         ),
                                       }}
                                     ></td>
